@@ -65,7 +65,7 @@ views['run:cbt'] = (r) => {
     <div class="cbt-main"><section class="card cbt-q">
         <div class="fc-meta">Q${r.practice ? r.i + 1 : q.n}${q.year ? ` · NEET ${q.year}` : ''}${q.ch ? html` · ${subDot(q.sub)}${chName(q.ch)}` : ''}</div>
         <div class="cbt-text">${q.q}</div>${q.img ? html`<img class="cbt-img" src="${q.img}" alt="">` : ''}
-        <div class="cbt-opts">${q.opts.map((o, k) => html`<button class="cbt-opt ${a === k ? 'on' : ''} ${r.practice && a != null ? (k === q.ans ? 'right' : a === k ? 'wrong' : '') : ''}" data-act="cbtPick" data-k="${k}"><b>${k + 1}</b><span>${q.optImgs && q.optImgs[k] ? raw(`<img src="${q.optImgs[k]}" alt="">`) : o}</span></button>`)}</div>
+        <div class="cbt-opts ${q.opts.every((o) => /^Option \d$/.test(o)) ? 'compact' : ''}">${q.opts.map((o, k) => html`<button class="cbt-opt ${a === k ? 'on' : ''} ${r.practice && a != null ? (k === q.ans ? 'right' : a === k ? 'wrong' : '') : ''}" data-act="cbtPick" data-k="${k}"><b>${k + 1}</b><span>${q.optImgs && q.optImgs[k] ? raw(`<img src="${q.optImgs[k]}" alt="">`) : o}</span></button>`)}</div>
         <div class="row between wrap"><span class="chips">${chip(r.marked[q.n] ? 'Marked' : 'Mark for review', 'cbtMark', '', !!r.marked[q.n])}${chip(r.guess[q.n] ? 'Guess' : 'It’s a guess', 'cbtGuess', '', !!r.guess[q.n])}${a != null ? chip('Clear', 'cbtClear') : ''}</span>
           <span class="row gap"><button class="btn ghost" data-act="cbtMove" data-d="-1" ${r.i === 0 ? 'disabled' : ''}>Back</button><button class="btn primary" data-act="cbtMove" data-d="1">${r.i === qs.length - 1 ? 'Review' : 'Save & next'}</button></span></div>
       </section>

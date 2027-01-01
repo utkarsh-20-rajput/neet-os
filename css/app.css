@@ -351,3 +351,4 @@ select { -webkit-appearance: none; appearance: none; margin: 6px 0 12px; }
 .subrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 12px; flex-wrap: wrap; }
 .subrow small { display: block; color: var(--warn); font-size: 12px; } .subrow.weak { background: color-mix(in srgb, var(--bad) 9%, transparent); }
 .subrow .chip { height: 32px; padding: 0 12px; font-size: 13px; }
+.cbt-opts.compact { grid-template-columns: repeat(4, 1fr); } .cbt-opts.compact .cbt-opt { justify-content: center; }

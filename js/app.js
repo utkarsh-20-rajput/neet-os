@@ -2,6 +2,9 @@
 import * as store from './store.js'
 import { render, wire, mounts, ui } from './core.js'
 import { mount } from './sketch.js'
+import { registerDrills } from './drills.js'
+import { CHGEN2, CHDRILLS2 } from './drills2.js'
+registerDrills(CHGEN2, CHDRILLS2)
 import './views-now.js'
 import './views-practice.js'
 import './views-recall.js'

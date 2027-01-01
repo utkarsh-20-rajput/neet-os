@@ -257,6 +257,9 @@ export const CHGEN = {
       steps: ['Ka = Cα²/(1 − α) ≈ Cα².', `α = √(${e(Ka)}/${C})`] }
   },
 }
+/* more chapters live in drills2.js; registerDrills() merges them (kept separate so each file stays readable) */
+export const EXTRA = { gen: {} }
+export function registerDrills(gens, list) { Object.assign(EXTRA.gen, gens); for (const d of list) if (!CHDRILLS.some((x) => x.id === d.id)) CHDRILLS.push(d) }
 export const CHDRILLS = [
   { id: 'd-rot', ch: 'p06', name: 'Rotation: twisted', gens: ['rotParallel', 'rotRoll', 'rotSkater'] },
   { id: 'd-fluid', ch: 'p09', name: 'Fluids', gens: ['fluidFloat', 'fluidPipe', 'fluidDepth'] },
@@ -266,7 +269,7 @@ export const CHDRILLS = [
 ]
 /** a mixed chapter drill: generators rotate so the same type doesn't repeat back to back */
 export function chapterDrill(d, n = 10, seed = Date.now()) {
-  const r = rng(seed), out = []
-  for (let i = 0; i < n; i++) out.push({ ...CHGEN[d.gens[i % d.gens.length]](r), i })
+  const r = rng(seed), out = [], G = { ...CHGEN, ...EXTRA.gen }
+  for (let i = 0; i < n; i++) out.push({ ...G[d.gens[i % d.gens.length]](r), i })
   return out.sort(() => r() - 0.5)
 }
