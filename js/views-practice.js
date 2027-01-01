@@ -11,6 +11,7 @@ import { logSession, day } from './log.js'
 import { runHead } from './views-now.js'
 import { mount, padOf } from './sketch.js'
 import { putSketch } from './store.js'
+import { subsOf, matchSub } from './subs.js'
 
 const week = (f) => { const from = addDays(today(), -6); return S().sessions.filter((x) => x.date >= from && f(x)) }
 function stats() {
@@ -195,13 +196,15 @@ views['sheet:mistake'] = (sh) => {
     <div class="chips">${Object.keys(SUBJECTS).map((k) => chip(SUBJECTS[k].short, 'mkSub', `data-v="${k}"`, k === f.sub))}</div>
     <select data-in="mkCh">${CHAPTERS.filter((c) => c.sub === f.sub).map((c) => html`<option value="${c.id}" ${c.id === f.ch ? 'selected' : ''}>${c.name}</option>`)}</select>
     <div class="chips">${TAGS.map(([id, l]) => chip(l, 'mkTag', `data-v="${id}"`, id === f.tag))}</div>
+    ${subsOf(f.ch).length ? html`<div class="chips">${subsOf(f.ch).map((st) => chip(st.name, 'mkSt', `data-v="${st.id}"`, (f.st ?? matchSub(f.ch, `${f.note || ''} ${f.fix || ''}`)) === st.id))}</div>` : ''}
     <label class="q">What was asked / what you did<input data-in="mkF" data-k="note" value="${f.note ?? (m ? m.note : '')}" placeholder="Short. Pencil works here."></label>
     <label class="q">The fix (the line you’ll remember)<input data-in="mkF" data-k="fix" value="${f.fix ?? (m ? m.fix : '')}" placeholder="e.g. θ from the vertical → cos goes to Fy"></label>
     <div class="pad-wrap short"><div class="pad" data-own="pad-mistake" data-pad></div><div class="pad-tools"><button class="iconbtn" data-act="padUndo">${icon(I.undo)}</button><button class="iconbtn" data-act="padClear">${icon(I.x)}</button></div></div>
     <div class="row between"><span class="muted">A drawing turns it into a sketch card</span><button class="btn primary" data-act="mkSave" data-mid="${m ? m.id : ''}">${icon(I.check)} Save + make card</button></div>`
 }
 act('mkSub', (el) => { ui.form.sub = el.dataset.v; ui.form.ch = CHAPTERS.find((c) => c.sub === el.dataset.v).id; render() })
-onInput('mkCh', (el) => { ui.form.ch = el.value })
+onInput('mkCh', (el) => { ui.form.ch = el.value; ui.form.st = undefined; render() })
+act('mkSt', (el) => { ui.form.st = ui.form.st === el.dataset.v ? null : el.dataset.v; render() })
 act('mkTag', (el) => { ui.form.tag = el.dataset.v; render() })
 onInput('mkF', (el) => { ui.form[el.dataset.k] = el.value })
 act('mkSave', async (el) => {
@@ -212,7 +215,7 @@ act('mkSave', async (el) => {
   update((s) => {
     let m = s.mistakes.find((x) => x.id === mid)
     if (!m) { m = { id: mid, date: today() }; s.mistakes.push(m) }
-    Object.assign(m, { sub: f.sub, ch: f.ch, tag: f.tag, note: f.note ?? m.note ?? '', fix: f.fix ?? m.fix ?? '', sketch: sketch || m.sketch || null })
+    Object.assign(m, { st: f.st ?? matchSub(f.ch, `${f.note || ''} ${f.fix || ''}`) ?? null, sub: f.sub, ch: f.ch, tag: f.tag, note: f.note ?? m.note ?? '', fix: f.fix ?? m.fix ?? '', sketch: sketch || m.sketch || null })
     if (m.fix || m.note || m.sketch) {
       const cid = 'c-' + mid
       s.cards = s.cards.filter((c) => c.id !== cid)

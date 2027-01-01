@@ -347,3 +347,7 @@ select { -webkit-appearance: none; appearance: none; margin: 6px 0 12px; }
 .order-done { margin: 0 0 12px; padding-left: 24px; display: grid; gap: 6px; font-weight: 600; color: var(--good); }
 .chip.shake { animation: shake .3s; background: color-mix(in srgb, var(--bad) 20%, transparent); }
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.subs-h { margin-top: 16px; } .subs { display: grid; gap: 2px; }
+.subrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 12px; flex-wrap: wrap; }
+.subrow small { display: block; color: var(--warn); font-size: 12px; } .subrow.weak { background: color-mix(in srgb, var(--bad) 9%, transparent); }
+.subrow .chip { height: 32px; padding: 0 12px; font-size: 13px; }

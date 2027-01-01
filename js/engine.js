@@ -5,6 +5,7 @@
    - applySession(): a logged session moves the chapter's status (evidence, not ticks). */
 import { CHAPTERS, CH, TESTS, MATH, MIN_DAY, SUBJECTS, PHASES, NEET_DATE, pipeOf, START_STEPS } from './data.js'
 import { toMin, toTime, weekday, parseKey, addDays, diffDays } from './util.js'
+import { weakSubs, subName } from './subs.js'
 
 export const DEFAULT_SETTINGS = {
   wake: '05:45', sleep: '22:45',
@@ -144,6 +145,8 @@ export function score(s, id, k) {
   const t = nextTest(k, s.settings)
   if (t && diffDays(t.date, k) <= 10 && testChs(t).includes(id) && need >= 1) v += 2
   if (current) v += 1.5
+  const ws = weakSubs(s, id, k).length   // a strong chapter with a weak corner still gets practice time
+  if (ws) v += c.w * Math.min(2, ws) * 0.6
   const lt = lastTouch(s, id)
   if (lt && diffDays(k, lt) < 2) v *= 0.4   // interleave: rotate away from what was just done
   // keep old chapters alive: from Class 12 on, a solid/strong chapter untouched for 6 weeks comes back
@@ -214,6 +217,8 @@ export function plan(s, k) {
   for (const b of blocks) if (b.chs && b.chs.length && ['fresh', 'deep', 'bio', 'timed'].includes(b.kind)) {
     const ns = nextStep(s, b.chs[0], k)
     if (ns) { b.step = ns.step; b.stepLabel = ns.label }
+    const ws = weakSubs(s, b.chs[0], k)
+    if (ws.length) { b.focus = ws[0]; b.focusName = subName(b.chs[0], ws[0]); b.detail = `Focus: ${b.focusName}. ${b.detail || ''}` }
   }
   return blocks
 }

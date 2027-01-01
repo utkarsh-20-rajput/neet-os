@@ -6,6 +6,7 @@ import { SUBJECTS, CHAPTERS, CH, STATUS, TESTS, GOAL } from './data.js'
 import { queue, chStatus, nextTest, stepsDone, nextStep } from './engine.js'
 import { pipeOf } from './data.js'
 import { chapterTools } from './views-tools.js'
+import { subsOf, marks, mistakeCounts, weakSubs } from './subs.js'
 import { logSession } from './log.js'
 
 views.chapters = () => {
@@ -33,9 +34,17 @@ views['sheet:status'] = (sh) => {
     ${chapterTools(c.id, { step: false })}
     <ol class="pipe">${pipeOf(c).map(([sid, l]) => html`<li class="${d[sid] ? 'done' : n && n.step === sid ? 'next' : ''}"><button data-act="stepTog" data-ch="${c.id}" data-s="${sid}">${d[sid] ? icon(I.check) : ''}</button><span>${l}</span>${d[sid] && d[sid] !== 'start' ? html`<small>${fmtDay(d[sid])}</small>` : n && n.step === sid && n.due && n.due > today() ? html`<small>from ${fmtDay(n.due)}</small>` : ''}</li>`)}</ol>
     <p class="muted small">Steps tick themselves from your sessions. Tap to fix one.</p>
+    ${subsOf(c.id).length ? subList(c.id) : ''}
     <div class="chips">${STATUS.map(([id, l]) => chip(l, 'setStatus', `data-ch="${c.id}" data-st="${id}"`, id === st))}</div>
     <div class="row between"><span class="muted">Coaching is on this now</span><button class="btn small ${Object.values(S().coachNow).includes(c.id) ? 'primary' : 'ghost'}" data-act="setCoach" data-ch="${c.id}">In class now</button></div>`
 }
+function subList(ch) {
+  const mk = marks(S(), ch), mc = mistakeCounts(S(), ch, today()), weak = new Set(weakSubs(S(), ch, today()))
+  return html`<h3 class="subs-h">Inside this chapter <span class="muted">tap what’s weak; the plan aims there</span></h3>
+    <div class="subs">${subsOf(ch).map((st) => html`<div class="subrow ${weak.has(st.id) ? 'weak' : ''}" data-key="${st.id}"><span>${st.name}${mc[st.id] ? html`<small>${mc[st.id]} recent mistake${mc[st.id] > 1 ? 's' : ''}</small>` : ''}</span>
+      <span class="chips">${[['weak', 'Weak'], ['ok', 'OK'], ['strong', 'Strong']].map(([v, l]) => chip(l, 'subMark', `data-ch="${ch}" data-s="${st.id}" data-v="${v}"`, mk[st.id] === v))}</span></div>`)}</div>`
+}
+act('subMark', (el) => update((s) => { const c = (s.chapters[el.dataset.ch] ||= {}), m = (c.subs ||= {}); m[el.dataset.s] = m[el.dataset.s] === el.dataset.v ? undefined : el.dataset.v; if (!m[el.dataset.s]) delete m[el.dataset.s] }))
 act('stepTog', (el) => update((s) => {
   const id = el.dataset.ch, sid = el.dataset.s, cur = (s.chapters[id] ||= {}), steps = (cur.steps ||= {})
   if (stepsDone(s, id)[sid]) { if (steps[sid]) delete steps[sid]; else steps[sid] = null } else steps[sid] = today()

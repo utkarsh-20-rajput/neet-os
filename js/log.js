@@ -42,6 +42,11 @@ export async function unlockDecks() {
   if (!DECKS) { try { DECKS = (await import('./decks.js')).DECKS } catch { DECKS = [] } }
   const s = S(), have = new Set(s.cards.map((c) => c.id))
   const add = DECKS.filter((c) => !have.has(c.id) && chStatus(s, c.ch) !== 'new')
-  if (add.length) update((st) => { for (const c of add) st.cards.push({ ...c, deck: 'deck', diagram: null, fsrs: null, due: null }) })
+  const byId = new Map(DECKS.map((c) => [c.id, c]))
+  const stale = s.cards.filter((c) => byId.has(c.id) && byId.get(c.id).st !== c.st)   // subtopic tags added later
+  if (add.length || stale.length) update((st) => {
+    for (const c of add) st.cards.push({ ...c, deck: 'deck', diagram: null, fsrs: null, due: null })
+    for (const c of st.cards) if (byId.has(c.id)) c.st = byId.get(c.id).st || null
+  })
   return add.length
 }

@@ -10,18 +10,20 @@ import { day } from './log.js'
 import { runHead } from './views-now.js'
 import { padOf } from './sketch.js'
 import { ask, aiAvailable } from './ai.js'
+import { weakSubs } from './subs.js'
 
 const NEW_PER_DAY = 10
 const isDue = (c, now = Date.now()) => c.due && c.due <= now
 function queueCards(limit) {
   const s = S(), now = Date.now()
-  const due = s.cards.filter((c) => isDue(c, now)).sort((a, b) => a.due - b.due)
+  const due = s.cards.filter((c) => isDue(c, now)).sort((a, b) => a.due - b.due)   // due cards keep FSRS order
   const newToday = (s.days[today()] || {}).newCards || 0
   // new cards: chapters he has been taught first (a card on an untaught chapter would only confuse)
   const taught = (c) => !c.ch || !CH[c.ch] || !['new'].includes((s.chapters[c.ch] || {}).status || CH[c.ch].status)
   // new cards: what's in class now and what's weak first, then by how recently the chapter was worked on
   const inClass = new Set(Object.values(s.coachNow || {}))
-  const pri = (c) => (inClass.has(c.ch) ? 4 : 0) + (['weak', 'left', 'shaky'].includes((s.chapters[c.ch] || {}).status || (CH[c.ch] || {}).status) ? 2 : 0) + (c.deck !== 'deck' ? 1 : 0)
+  const weak = new Set(Object.keys(CH).flatMap((ch) => weakSubs(s, ch, today())))
+  const pri = (c) => (c.st && weak.has(c.st) ? 5 : 0) + (inClass.has(c.ch) ? 4 : 0) + (['weak', 'left', 'shaky'].includes((s.chapters[c.ch] || {}).status || (CH[c.ch] || {}).status) ? 2 : 0) + (c.deck !== 'deck' ? 1 : 0)
   const fresh = s.cards.filter((c) => !c.fsrs && taught(c)).sort((a, b) => pri(b) - pri(a)).slice(0, Math.max(0, NEW_PER_DAY - newToday))
   return [...due, ...fresh].slice(0, limit).map((c) => c.id)
 }

@@ -96,7 +96,7 @@ function acts_submit() {
       const q = qs.find((x) => x.n === n), mid = uid('mk')
       s.mistakes.push({ id: mid, date: today(), sub: q.sub, ch: q.ch || null, tag: r.guess[n] ? 'time' : 'concept', note: `${q.year ? 'NEET ' + q.year + ' ' : ''}Q${n}: ${String(q.q).slice(0, 90)}`, fix: '', pyq: { pack: q.pack || r.pack, n } })
     }
-    if (!r.practice) {
+    if (!r.practice && qs.length >= 150) {   // only full papers count as a score on the road to 650
       s.mocks.push({ id, pack: r.pack, name, date: today(), score: res.score, subs: Object.fromEntries(Object.entries(res.subs).map(([k, v]) => [k, v.score])), answers: r.answers, times: r.times, guesses: r.guess })
       s.tests[`${name} (${fmtDay(today())})`] = { date: today(), ...Object.fromEntries(Object.entries(res.subs).map(([k, v]) => [k, v.score])) }
     }
