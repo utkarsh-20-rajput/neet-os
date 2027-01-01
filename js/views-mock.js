@@ -29,9 +29,14 @@ views['practice:mocks'] = () => {
 onInput('packImport', async (el) => {
   const f = el.files && el.files[0]; if (!f) return
   try {
-    const p = JSON.parse(await f.text()), bad = validPack(p)
-    if (bad) throw new Error(bad)
-    await putPack(p); PACKS = null; await packs(); toast(`${p.name}: ${p.qs.length} questions added`)
+    const j = JSON.parse(await f.text())
+    // one file can carry everything: { app: 'neet-os-bundle', setup: { baseline }, packs: [...] }, or a single pack
+    const list = j.app === 'neet-os-bundle' ? j.packs || [] : [j]
+    for (const p of list) { const bad = validPack(p); if (bad) throw new Error(`${p.name || p.id || 'Pack'}: ${bad}`) }
+    for (const p of list) await putPack(p)
+    if (j.app === 'neet-os-bundle' && j.setup) update((s) => { if (j.setup.baseline) s.settings.baseline = j.setup.baseline })
+    PACKS = null; await packs()
+    toast(`${list.length} paper${list.length === 1 ? '' : 's'} added${j.setup ? ' + your setup' : ''}`)
   } catch (e) { toast(e.message || 'Could not read that file') }
   render()
 })

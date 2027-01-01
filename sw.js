@@ -1,5 +1,5 @@
 /* Offline: cache the app shell; serve from cache, refresh it in the background (new version on next open). */
-const V = 'neetos-v4'
+const V = 'neetos-v5'
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/app.js', 'js/core.js', 'js/util.js', 'js/data.js', 'js/engine.js', 'js/state.js', 'js/store.js', 'js/fsrs.js', 'js/drills.js', 'js/diagrams.js',
   'js/sketch.js', 'js/ics.js', 'js/log.js', 'js/views-now.js', 'js/views-practice.js', 'js/views-recall.js', 'js/views-chapters.js', 'js/views-settings.js', 'js/views-tools.js', 'js/coach.js', 'js/ai.js', 'js/ptable.js', 'js/decks.js', 'js/orgmap.js', 'js/mocks.js', 'js/views-mock.js']
