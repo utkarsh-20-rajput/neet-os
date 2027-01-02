@@ -18,7 +18,8 @@ export function freshState(start) {
     doubts: [],                              // { id, date, sub, ch, text, open }
     tests: {},                               // { testId: { date, phy, chem, bot, zoo } }
     drills: {},                              // { mathSkillId: [{ date, n, correct }] }
-    mocks: [],                               // { id, pack, date, answers, times, guesses, score, subs }
+    mocks: [],                               // { id, pack | refs (built mock), date, answers, times, guesses, score, max, subs, scope }
+    pyqSeen: {},                             // { 'pack:n': { d: date, ok } } last try of every PYQ (built mocks pick unseen first)
   }
 }
 /** fill keys a newer version added; never drop data */

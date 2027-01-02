@@ -12,6 +12,7 @@ import { runHead } from './views-now.js'
 import { mount, padOf } from './sketch.js'
 import { putSketch } from './store.js'
 import { subsOf, matchSub } from './subs.js'
+import { labelCard } from './views-labels.js'
 
 const week = (f) => { const from = addDays(today(), -6); return S().sessions.filter((x) => x.date >= from && f(x)) }
 function stats() {
@@ -148,6 +149,7 @@ act('ladderEnd', () => {
 const mastery = (id) => { const h = (S().drills[id] || []).slice(-3); return h.length ? h.reduce((a, x) => a + x.correct / x.n, 0) / h.length : 0 }
 views['practice:drill'] = () => html`<section class="card"><h3>Twisted chapter questions <span class="muted">stuck? reveal one step at a time</span></h3><div class="skills">${CHDRILLS.map((d) => html`
   <button class="skill" data-act="chDrill" data-id="${d.id}">${ring(mastery(d.id), 38, 4, 'r-skill')}<span>${d.name}</span>${icon(I.chev)}</button>`)}</div></section>
+  ${labelCard()}
   <section class="card"><h3>The math under Physics and Physical Chemistry</h3><div class="skills">${MATH.map((m) => html`
   <button class="skill" data-act="drillGo" data-id="${m.id}">${ring(mastery(m.id), 38, 4, 'r-skill')}<span>${m.name}</span>${icon(I.chev)}</button>`)}</div></section>`
 act('drillGo', (el) => { ui.run = { type: 'drill', skill: el.dataset.id }; render() })

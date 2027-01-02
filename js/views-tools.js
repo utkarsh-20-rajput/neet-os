@@ -9,6 +9,7 @@ import { CHDRILLS } from './drills.js'
 import { ask, photo, aiAvailable } from './ai.js'
 import { runHead } from './views-now.js'
 import { logSession } from './log.js'
+import { labelTool } from './views-labels.js'
 
 // ---------- road to NEET ----------
 export function journey() {
@@ -34,6 +35,7 @@ export function chapterTools(id, { step = true } = {}) {
     ${nc ? html`<a class="tool" href="${nc}" target="_blank" rel="noopener">${icon(I.chapters)}NCERT</a>` : html`<span class="tool dim">Module only</span>`}
     ${ph.slice(0, 2).map((p) => html`<a class="tool" href="${p.url}" target="_blank" rel="noopener">${icon(I.play)}${p.name}</a>`)}
     ${dr ? html`<button class="tool" data-act="chDrill" data-id="${dr.id}">${icon(I.bolt)}Drill</button>` : ''}
+    ${labelTool(id)}
   </div>`
 }
 act('chDrill', (el) => { ui.run = { type: 'drill', chdrill: el.dataset.id }; render() })

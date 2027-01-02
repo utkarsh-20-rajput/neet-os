@@ -321,3 +321,8 @@ export function needsRating(s, k) {
   const now = new Set(Object.values(s.coachNow || {}))
   return CHAPTERS.filter((c) => { const st = chStatus(s, c.id); return st === 'unknown' || (st === 'new' && taught.has(c.id) && !now.has(c.id)) })
 }
+/** chapters he has been taught by day k: rated past 'new', left coaching, in class now, or in a past Aakash test */
+export function taughtSet(s, k) {
+  const past = TESTS.filter((t) => (s.settings.testDates[t.id] || t.to) < k).flatMap((t) => (t.chs === 'class11' ? CHAPTERS.filter((c) => c.cls === 11).map((c) => c.id) : t.chs))
+  return new Set([...CHAPTERS.filter((c) => chStatus(s, c.id) !== 'new').map((c) => c.id), ...(s.wasCoaching || []), ...Object.values(s.coachNow || {}), ...past])
+}
